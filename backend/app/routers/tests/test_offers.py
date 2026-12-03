@@ -99,6 +99,11 @@ class TestListOffers:
         assert response.status_code == 200, response.text
         assert [o["id"] for o in response.json()] == [uid(3), uid(4)]
 
+    async def test_negative_pagination_is_rejected(self, client):
+        for params in ({"skip": -1}, {"limit": 0}):
+            response = await client.get("/api/offers/", params=params)
+            assert response.status_code == 422, response.text
+
     @pytest.mark.usefixtures("institution")
     async def test_filters_by_institution(self, client, api_session_factory):
         await seed_institution(api_session_factory, uid(2))

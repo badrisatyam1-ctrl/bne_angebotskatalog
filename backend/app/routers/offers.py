@@ -1,7 +1,7 @@
 # Router for offers
 import logging
 import os
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import exc, and_
@@ -92,8 +92,8 @@ async def get_offer(
 
 @router.get("/", response_model=List[OfferOut])
 async def get_offers(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1),
     institution_id: Optional[UUID] = None,
     db: AsyncSession = Depends(get_async_session),
 ):

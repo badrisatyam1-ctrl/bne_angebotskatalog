@@ -65,6 +65,11 @@ class TestRead:
 
         assert [a["id"] for a in response.json()] == [uid(2)]
 
+    async def test_negative_pagination_is_rejected(self, client):
+        for params in ({"skip": -1}, {"limit": 0}):
+            response = await client.get("/api/agents/", params=params)
+            assert response.status_code == 422, response.text
+
     async def test_list_is_sorted_by_name(self, client, api_session_factory):
         async with api_session_factory() as session:
             (await session.get(Agent, uid(1))).last_name = "Zander"

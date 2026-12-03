@@ -3,7 +3,7 @@ import logging
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from sqlalchemy import exc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -50,8 +50,8 @@ async def _ensure_email_free(db: AsyncSession, email: str, agent_id: UUID | None
 
 @router.get("/", response_model=None, responses=_public_or_editor_view(list[AgentPublicOut]))
 async def get_agents(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1),
     institution_id: Optional[UUID] = None,
     db: AsyncSession = Depends(get_async_session),
     editor: Editor | None = Depends(get_optional_editor),

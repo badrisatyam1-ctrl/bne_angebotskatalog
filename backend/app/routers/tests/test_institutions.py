@@ -65,6 +65,11 @@ class TestListInstitutions:
         assert response.status_code == 200, response.text
         assert [i["id"] for i in response.json()] == [uid(2), uid(3)]
 
+    async def test_negative_pagination_is_rejected(self, client):
+        for params in ({"skip": -1}, {"limit": 0}):
+            response = await client.get("/api/institutions/", params=params)
+            assert response.status_code == 422, response.text
+
 
 class TestGetInstitution:
     async def test_returns_institution(self, client, api_session_factory):

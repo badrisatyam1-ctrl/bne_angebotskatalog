@@ -2,7 +2,7 @@
 import logging
 import os
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import exc
@@ -77,8 +77,8 @@ async def get_institution(
 
 @router.get("/", response_model=list[InstitutionOut])
 async def get_institutions(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1),
     db: AsyncSession = Depends(get_async_session),
 ):
     try:
